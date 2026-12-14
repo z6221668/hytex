@@ -1,6 +1,10 @@
 'use strict';
-window.HYTEX_PROJECT_DEMOS = [
-  {
+window.HYTEX_PROJECT_DEMOS = {
+  "pangu": {
+    "tabs": {
+      "flow": "微服务架构",
+      "index": "发布包检索"
+    },
     "optimization": null,
     "flow": {
       "title": "两款产品背后的多微服务协作",
@@ -22,7 +26,7 @@ window.HYTEX_PROJECT_DEMOS = [
     "database": "优化存量 SQL、索引与表结构。",
     "focus": {
       "title": "50+ 微服务协作的数据中台",
-      "context": "盘古数据中台由 50+ 微服务组成，为爱提词和全能扫描王提供用户、交易、内容处理与基础服务。",
+      "context": "盘古数据中台由 50+ 微服务组成，为爱提词和全能扫描王提供用户、交易、内容处理与基础服务，累计支撑 1.5 亿+ 用户。",
       "contribution": "参与基础服务迭代、服务治理升级、缓存重构与异步化改造；梳理跨业务线依赖，封装公共组件与 SDK。"
     },
     "technical": "负责发布包信息的索引写入，以及按平台、版本条件查询的接口。",
@@ -164,7 +168,10 @@ window.HYTEX_PROJECT_DEMOS = [
       ]
     }
   },
-  {
+  "xlend": {
+    "tabs": {
+      "whitelist": "白名单导入"
+    },
     "optimization": null,
     "flow": {
       "title": "机构规则与用户申请在匹配环节相遇",
@@ -183,11 +190,11 @@ window.HYTEX_PROJECT_DEMOS = [
         "进入审批与放款流程，后续提供还款管理和逾期提醒。"
       ]
     },
-    "database": "确认导入后读取缓存数据，再进行 MySQL 批量写入。",
+    "database": "使用 ShardingSphere 按月拆分操作日志表，随时间自动扩容。",
     "focus": {
-      "title": "白名单的两阶段提交与批量导入",
+      "title": "电销白名单的两阶段导入",
       "context": "先上传 Excel，校验并展示符合与不符合的数量；确认后才执行导入。",
-      "contribution": "第一阶段利用布隆过滤器与 Redis 辅助筛查、标记已有记录，并仅将符合的数据以 List 结构存入缓存，不符合项只保留数量。第二阶段点击导入，从缓存获取数据并通过 MySQL 批量写入。"
+      "contribution": "通过布隆过滤器和 Redis 辅助筛查号码，仅缓存符合条件的记录。确认导入后分批读取，延后开启事务，并通过多线程批量写入 MySQL。"
     },
     "technical": "上传校验与确认导入分为两个阶段，使用缓存中的 List 在两次请求之间仅保存符合的数据。",
     "graph": {
@@ -361,7 +368,10 @@ window.HYTEX_PROJECT_DEMOS = [
       ]
     }
   },
-  {
+  "traffic": {
+    "tabs": {
+      "funnel": "业务转化漏斗"
+    },
     "optimization": null,
     "flow": {
       "title": "用户筛选、产品匹配与流量分发",
@@ -380,7 +390,7 @@ window.HYTEX_PROJECT_DEMOS = [
         "通过 SaaS / CRM 服务对接完成流量协作，后续状态与通知异步处理。"
       ]
     },
-    "database": "优化存量代码、查询和多线程逻辑，缓解数据库高负载；缓存热点用户数据。",
+    "database": "优化查询和多线程处理逻辑，将原本持续约 20 分钟的数据库负载从 90%–100% 降至 20%–30%。",
     "focus": {
       "title": "配合业务设计，提取并分析贷款转化数据",
       "context": "与项目组、运营人员配合，从注册到放款逐步统计业务数据，通过漏斗查看各环节的转化。",
@@ -490,7 +500,10 @@ window.HYTEX_PROJECT_DEMOS = [
       ]
     }
   },
-  {
+  "niuquan": {
+    "tabs": {
+      "fullstack": "独立开发 / 多端适配"
+    },
     "optimization": null,
     "flow": {
       "title": "多端内容与社区互动走同一套业务接口",
@@ -607,7 +620,10 @@ window.HYTEX_PROJECT_DEMOS = [
       ]
     }
   },
-  {
+  "jiuyi": {
+    "tabs": {
+      "sms": "短信接口 / 请求限制"
+    },
     "optimization": null,
     "flow": {
       "title": "用户选定档期，订单再对接在线课堂",
@@ -778,7 +794,10 @@ window.HYTEX_PROJECT_DEMOS = [
       ]
     }
   },
-  {
+  "crm": {
+    "tabs": {
+      "websocket": "WebSocket 连接登记"
+    },
     "optimization": null,
     "flow": {
       "title": "一条客资如何到达员工并继续跟进",
@@ -800,7 +819,7 @@ window.HYTEX_PROJECT_DEMOS = [
     "database": "优化报表查询，支持客资分配与渠道统计。",
     "focus": {
       "title": "WebSocket 通讯改造与用户连接登记",
-      "context": "外部第三方即时通讯改为 RabbitMQ + Netty WebSocket。消息按 userId 发布，各实例接收后向对应用户推送；多窗口可能连接不同实例，使同一用户收到多份相同通知。",
+      "context": "将 GoEasy 到店提醒改为 RabbitMQ 和 Netty WebSocket 推送。用户的多个窗口可能连接不同实例，导致一条消息重复送达。",
       "contribution": "在 Netty 建立连接时增加用户连接缓存标识：没有标识时正常登记，已有标识时静默跳过；已登记连接失效后清除标识。"
     },
     "technical": "",
@@ -917,6 +936,5 @@ window.HYTEX_PROJECT_DEMOS = [
         "}"
       ]
     }
-  },
-  null
-];
+  }
+};

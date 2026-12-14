@@ -4,29 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8f2">
-  <meta name="description" content="HYTEX 的开发经历：Java 后端、Spring 微服务、金融业务与 AI 应用。">
+  <meta name="description" content="HYTEX 的 Java 开发经历，涵盖花猫店长宠物门店 SaaS、盘古数据中台、金融平台和 AI 工程化实践。">
   <title>HYTEX · 开发档案</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./spatial.css?v=20">
-  <link rel="stylesheet" href="./interactive.css?v=32">
+  <link rel="stylesheet" href="./interactive.css?v=34">
   <link rel="stylesheet" href="./gaze-glow.css?v=11">
   <script src="./gaze-filter.js?v=1" defer></script>
   <script src="./gaze-glow.js?v=14" defer></script>
-  <script src="./resume-data.js?v=2" defer></script>
+  <script src="./resume-data.js?v=4" defer></script>
   <script src="./hobbies-data.js" defer></script>
-  <script src="./project-demo-data.js?v=8" defer></script>
-  <script src="./project-demos.js?v=11" defer></script>
-  <script src="./spatial-app.js?v=11" defer></script>
+  <script src="./project-demo-data.js?v=10" defer></script>
+  <script src="./project-demos.js?v=12" defer></script>
+  <script src="./spatial-app.js?v=13" defer></script>
   <script src="./interactive-query.js?v=2" defer></script>
   <script src="./page-gesture.js?v=2" defer></script>
-  <script src="./interactive-app.js?v=31" defer></script>
-  <script src="./spatial-scene.js?v=18" type="module"></script>
+  <script src="./interactive-app.js?v=33" defer></script>
+  <script src="./spatial-scene.js?v=20" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳至正文</a>
   <div class="scene-stage" aria-hidden="true"><canvas id="resume-scene"></canvas></div>
   <div class="scene-labels" id="scene-labels" aria-label="场景中的技术"></div>
-  <div class="scene-caption" id="scene-caption" aria-hidden="true"><span id="scene-caption-kicker">BACKEND / AI / PRODUCT</span><p id="scene-caption-title">Java 后端 · AI 应用 · 跨端开发</p></div>
+  <div class="scene-caption" id="scene-caption" aria-hidden="true"><span id="scene-caption-kicker">BACKEND / SAAS / AI</span><p id="scene-caption-title">Java 后端 · 门店 SaaS · AI 工程化</p></div>
   <header class="header">
     <a class="brand" href="#intro" aria-label="HYTEX 首页">H<span>.</span><small>HYTEX</small></a>
     <nav aria-label="主导航"><a href="#skills">技术</a><a href="#projects">项目</a><a href="#experience">经历</a><a href="#contact">联系 <span>↗</span></a></nav>
@@ -47,7 +47,7 @@
     <aside id="project-inline-detail" class="project-inline-detail" hidden aria-label="项目详情"></aside>
     <div id="technology-lens" class="technology-lens" hidden aria-hidden="true"><div id="lens-copy" class="lens-copy"></div></div>
     <aside class="room-inspector" id="room-inspector" aria-label="详细内容" hidden><button id="room-panel-toggle" type="button" aria-label="收起说明">×</button><div id="room-content"></div></aside>
-    <p id="journey-scroll-cue" hidden>下滑进入下一页 <span>↓</span></p>
+    <p id="journey-scroll-cue" hidden>Java 开发工程师 · 8 年经验<span aria-hidden="true">↓</span></p>
     <div id="journey-gate"><button id="journey-start" type="button">开始</button></div>
   </section>
   <svg id="career-link" class="career-link" aria-hidden="true"><path/><circle r="3"/><circle r="3"/></svg>
@@ -56,9 +56,9 @@
       <div class="chapter-copy">
         <p class="eyebrow"><span class="status-dot"></span> 开发档案 / 2018 —</p>
         <h1 id="intro-title">HYTEX<span>.</span></h1>
-        <p class="intro-role">Java 后端开发</p>
-        <p class="intro-description">2018 年起从事 Java 开发，参与数据中台、金融平台和移动端产品研发。主要使用 Spring 微服务，做过模型服务接入、数据库优化和第三方系统对接。</p>
-        <div class="intro-footnotes"><span>Spring 微服务</span><span>AI 应用</span><span>跨端协作</span></div>
+        <p class="intro-role">Java 开发工程师</p>
+        <p class="intro-description">8 年 Java 开发经验。独立负责「花猫店长」宠物门店 SaaS 的架构设计、核心开发与上线运维，曾参与盘古数据中台和金融平台研发。</p>
+        <div class="intro-footnotes"><span>Spring 微服务</span><span>多端交付</span><span>AI 工程化</span></div>
         <div class="actions"><a class="button primary" href="#projects">浏览项目 <span>↗</span></a><a class="button text-button" href="mailto:68449317@qq.com">邮箱联系 <span>↗</span></a></div>
         <a class="scroll-cue" href="#skills"><span class="scroll-line"></span>查看技术与项目 ↓</a>
       </div>
@@ -66,33 +66,31 @@
     <section class="chapter" id="skills" data-chapter="1" aria-labelledby="skills-title">
       <div class="chapter-copy">
         <p class="eyebrow">01 / 技术栈</p><h2 id="skills-title">技术栈<span>。</span></h2>
-        <p class="section-lead">Java 服务开发、数据处理、异步消息和 AI 模型接入，也有 Flutter 与 Electron 开发经验。</p>
         <div class="skill-index" id="skill-index" role="group" aria-label="选择技术"></div>
         <div class="skill-reading" id="skill-reading"><span id="skill-kind">Java 服务开发</span><h3 id="skill-title">Spring</h3><p id="skill-description"></p></div>
         <div class="capability-list">
-          <article><h3>Java 服务开发</h3><p>Java · Spring Boot · Spring Cloud Alibaba · MyBatis-Plus</p></article>
-          <article><h3>AI 与内容处理</h3><p>模型 API · OCR / ASR · Embedding · Spring AI</p></article>
-          <article><h3>数据与缓存</h3><p>MySQL · Oracle · Redis · Redisson · ShardingSphere</p></article>
-          <article><h3>服务通信与任务</h3><p>RabbitMQ · WebSocket · XXL-JOB</p></article>
-          <article><h3>部署与监控</h3><p>Linux · Nginx · Prometheus · Grafana · ELK</p></article>
-          <article><h3>跨端开发与协作</h3><p>Flutter · Electron</p></article>
+          <article><h3>Java 服务开发</h3><p>JDK 21 · Spring Boot 3 · Spring Cloud Alibaba · MyBatis-Plus · Spring Security</p></article>
+          <article><h3>AI 工程化与模型接入</h3><p>Codex · Spring AI · RAG · LLM Wiki · Lucene · OCR / ASR · Embedding</p></article>
+          <article><h3>数据与缓存</h3><p>MySQL · Oracle · MongoDB · Redis · Redisson · ShardingSphere · Flyway</p></article>
+          <article><h3>服务通信与任务</h3><p>OpenFeign · RabbitMQ · Disruptor · SSE · WebSocket · Quartz · XXL-JOB</p></article>
+          <article><h3>部署与监控</h3><p>Linux · Nginx · Shell · Prometheus · Grafana · ELK</p></article>
+          <article><h3>跨端开发</h3><p>Vue 3 · Vite · Tauri · Flutter · Electron</p></article>
         </div>
       </div>
     </section>
     <section class="chapter projects" id="projects" data-chapter="2" aria-labelledby="projects-title">
       <div class="chapter-copy">
         <p class="eyebrow">02 / 项目经历</p><h2 id="projects-title">项目经历<span>。</span></h2>
-        <p class="section-lead">参与过数据中台、助贷平台、知识付费产品及 CRM / ERP 系统。项目详情包含业务背景和负责的工作。</p>
         <div class="project-filters" role="group" aria-label="项目分类"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="ai" aria-pressed="false">AI 应用</button><button data-filter="finance" aria-pressed="false">金融业务</button><button data-filter="product" aria-pressed="false">产品研发</button></div>
         <div class="project-list" id="project-list"></div>
       </div>
-      <div class="archive-controls" aria-label="项目档案翻页"><button id="project-prev" aria-label="上一个项目">←</button><span id="archive-count">01 / 07</span><button id="project-next" aria-label="下一个项目">→</button><button id="archive-open">项目详情 ↗</button></div>
+      <div class="archive-controls" aria-label="项目档案翻页"><button id="project-prev" aria-label="上一个项目">←</button><span id="archive-count"></span><button id="project-next" aria-label="下一个项目">→</button><button id="archive-open">项目详情 ↗</button></div>
     </section>
     <section class="chapter" id="experience" data-chapter="3" aria-labelledby="experience-title">
       <div class="chapter-copy">
         <p class="eyebrow">03 / 工作经历</p><h2 id="experience-title">工作经历<span>。</span></h2>
         <div class="career-list" id="career-list"></div>
-        <div class="education"><span class="eyebrow">教育经历</span><div><p><b>计算机科学与技术</b><span>本科 · 2020 — 2023</span></p><p><b>电子商务</b><span>大专 · 2015 — 2018</span></p></div><small>兴趣：乒乓球、电竞。</small></div>
+        <div class="education"><span class="eyebrow">教育经历</span><div><p><b>计算机科学与技术</b><span>本科 · 2020 — 2023</span></p><p><b>电子商务</b><span>大专 · 2015 — 2018</span></p></div><small>乒乓球和电竞均获得过赛事名次。</small></div>
       </div>
     </section>
     <section class="chapter" id="opensource" data-chapter="4" aria-labelledby="open-title">

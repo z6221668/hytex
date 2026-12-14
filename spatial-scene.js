@@ -1,5 +1,5 @@
 import * as THREE from './assets/vendor/three.module.js';
-import { createExhibition } from './interactive-scene.js?v=8';
+import { createExhibition } from './interactive-scene.js?v=9';
 
 const data = window.RESUME;
 const canvas = document.querySelector('#resume-scene');
@@ -252,7 +252,7 @@ async function initScene(renderer) {
     if (mode === 'focus') emit('spatial-skill-arrived', { index });
   }
 
-  // The archive is seven physical sheets, selected from either the scene or the reading list.
+  // Each project has one sheet, selectable from the scene or the reading list.
   const archive = new THREE.Group(); groups[2].add(archive); archive.rotation.set(-.12, -.16, -.045);
   archive.name = 'archive';
   const projectCards = data.projects.map((project, index) => {
@@ -278,9 +278,14 @@ async function initScene(renderer) {
   // Each company has the same number and accent in the reading list and scene.
   const career = new THREE.Group(); groups[3].add(career); career.rotation.set(0, -.08, -.018);
   career.name = 'career';
-  stroke([[-2.45, -3, -.35], [-2.45, 3, -.35]], career);
+  const careerStep = 1.53;
+  const careerTop = (data.experience.length - 1) * careerStep / 2;
+  // Keep the entire stack inside the original six-unit viewport as jobs are added.
+  const railEnd = careerTop + careerStep / 2;
+  career.scale.setScalar(Math.min(1, 3 / railEnd));
+  stroke([[-2.45, -railEnd, -.35], [-2.45, railEnd, -.35]], career);
   const careerMarkers = data.experience.map((job, index) => {
-    const y = 2.3 - index * 1.53, group = new THREE.Group(); group.userData.careerIndex = index;
+    const y = careerTop - index * careerStep, group = new THREE.Group(); group.userData.careerIndex = index;
     group.position.set(index % 2 ? .15 : -.15, y, 0); career.add(group);
     const tint = new THREE.Color(job.accent).lerp(new THREE.Color('#ffffff'), .84);
     const material = new THREE.MeshStandardMaterial({ color: tint, roughness: .5, metalness: .04 }); resources.add(material);
@@ -301,7 +306,7 @@ async function initScene(renderer) {
     return { group, sheet, face, maps, marker, homeX: group.position.x, homeY: y };
   });
   const careerCursorMaterial = new THREE.LineBasicMaterial({ color: data.experience[0].accent, transparent: true, opacity: .9 }); resources.add(careerCursorMaterial);
-  const careerCursor = circle(.22, career, [-2.45, 2.3, .12], careerCursorMaterial);
+  const careerCursor = circle(.22, career, [-2.45, careerTop, .12], careerCursorMaterial);
   const careerLink = document.querySelector('#career-link');
   function updateCareerLink() {
     const row = document.querySelectorAll('.career-item')[selectedCareer];

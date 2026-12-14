@@ -238,7 +238,7 @@
   document.addEventListener('spatial-query-step', event => { queryStep = event.detail; renderQueryCode(); });
   document.addEventListener('spatial-renderer-fallback', () => { document.querySelector('#query-code-status').textContent = 'Java 执行流程示例'; });
   renderQueryCode();
-  const captions = [ ['BACKEND / AI / PRODUCT', 'Java 后端 · AI 应用 · 跨端开发'], ['JAVA / SPRING / DATA', '点击节点查看技术实践'], ['PROJECT ARCHIVE', '项目描述与负责的工作'], ['2018 — 2026', 'Java 后端开发经历'], ['PARALLEL QUERY', '独立查询，同时执行'], ['KEEP IN TOUCH', '68449317@qq.com'], ['', ''] ];
+  const captions = [ ['BACKEND / SAAS / AI', 'Java 后端 · 门店 SaaS · AI 工程化'], ['JAVA / SPRING / DATA', '点击节点查看技术实践'], ['PROJECT ARCHIVE', '项目描述与负责的工作'], ['2018 — 至今', 'Java 后端开发经历'], ['PARALLEL QUERY', '独立查询，同时执行'], ['KEEP IN TOUCH', '68449317@qq.com'], ['', ''] ];
   function updateChapter() {
     scrolling = false;
     if (state.interactive) return;

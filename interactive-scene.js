@@ -7,7 +7,8 @@ export function createExhibition(renderer) {
   const rooms=Array.from({length:7},(_,i)=>{const g=new THREE.Group();g.position.y=-i*14;root.add(g);return g;});
   const resources=new Set(),targets=Array.from({length:7},()=>[]),ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let active=false,chapter=0,selected=0,time=0,age=0,entrance=0,yaw=0,pitch=0,zoom=1,action=null,gather=0,introStarted=false,introNotified=false,introAge=0,dissolve=0,travel=0,travelFrom=0,travelTo=0,travelAge=1,timeline=3,timelineDisplay=3,region={},mobile=false;
+  const oldestJob=window.RESUME.experience.length-1, careerStep=3.7;
+  let active=false,chapter=0,selected=0,time=0,age=0,entrance=0,yaw=0,pitch=0,zoom=1,action=null,gather=0,introStarted=false,introNotified=false,introAge=0,dissolve=0,travel=0,travelFrom=0,travelTo=0,travelAge=1,timeline=0,timelineDisplay=0,region={},mobile=false;
   const emit=(name,detail)=>document.dispatchEvent(new CustomEvent(name,{detail}));
   const wake=()=>emit('exhibition-wake');
   const clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>1-(1-clamp(t))**4;
@@ -139,13 +140,28 @@ export function createExhibition(renderer) {
       return {start,target,duration,arrival,delay:arrival-duration,angle,scale:rect.height/innerHeight*halfY*2/2.55,arrived:false};});
   }
   document.addEventListener('exhibition-project-layout',e=>{projectRects=e.detail;planProjectFlights();wake();});
-  // 04 — One continuous time strip. No cards: the working history is read by scrubbing.
-  const jobs=window.RESUME.experience.map((e,i)=>{const g=new THREE.Group();rooms[3].add(g);text(g,e.period.slice(0,4),2.8,1.05,'#e3e3e3',100).position.y=.65;text(g,e.shortCompany,3,.4,'#a1a1a1',35).position.y=-.65;text(g,e.role,3,.3,'#777777',25).position.y=-1.15;return g;});
-  let careerRailY=null;
-  document.addEventListener('exhibition-career-layout',e=>{careerRailY=e.detail.railY;wake();});
-  const timelineRail=new THREE.Group();rooms[3].add(timelineRail);line(timelineRail,[[-1.8,0,0],[13,0,0]],'#666666',.6);
-  for(let i=0;i<65;i++)line(timelineRail,[[i*.2-.8,-.05,0],[i*.2-.8,i%5===0?.18:.08,0]],'#555555',.7);
+  // The DOM strip runs from oldest to newest, while the resume starts with the current job.
+  let railAnchor=null;
+  document.addEventListener('exhibition-career-layout', event=>{railAnchor=event.detail;wake();});
+  const railEnd=oldestJob*careerStep+1.8;
+  const timelineRail=new THREE.Group();rooms[3].add(timelineRail);line(timelineRail,[[-1.8,0,0],[railEnd,0,0]],'#666666',.6);
+  for(let i=0;i*.2<railEnd;i++)line(timelineRail,[[i*.2-.8,-.05,0],[i*.2-.8,i%5===0?.18:.08,0]],'#555555',.7);
   const timeNeedle=mesh(orbGeo,mat('#dddddd',{emissive:'#aaaaaa',emissiveIntensity:.35}),rooms[3],0,.02,.3);timeNeedle.scale.setScalar(.065);
+  function updateCareer(dt){
+    timelineDisplay=reduced.matches?timeline:THREE.MathUtils.lerp(timelineDisplay,timeline,1-Math.exp(-dt*14));
+    const railShift=(oldestJob-timelineDisplay)*careerStep;
+    if(railAnchor){
+      // Project the center of the selected year onto the rail, including landscape layouts.
+      const unit=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/region.h;
+      const x=(railAnchor.x-region.w/2)*unit, y=(region.h/2-railAnchor.y)*unit;
+      const z=camera.position.z, offset=travel-rooms[3].position.y;
+      timelineRail.position.set(x*z-railShift,y*z+offset,0);
+      const needleDepth=z-timeNeedle.position.z;
+      timeNeedle.position.x=x*needleDepth;
+      timeNeedle.position.y=y*needleDepth+offset;
+    }
+    emit('exhibition-career-position',{value:timelineDisplay});
+  }
   // The query execution view uses crisp DOM lines and code, sharing the page layout.
 
   // Contact is a static, accessible typographic page.
@@ -167,14 +183,14 @@ export function createExhibition(renderer) {
   function resize(){mobile=innerWidth<=700;const w=innerWidth,h=innerHeight;region={x:0,y:0,w,h};renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setPixelRatio(Math.min(devicePixelRatio||1,2,Math.sqrt(4500000/(w*h))));renderer.setSize(w,h,false);camera.aspect=region.w/region.h;camera.updateProjectionMatrix();particleMat.uniforms.uDpr.value=renderer.getPixelRatio();burstMat.uniforms.uDpr.value=renderer.getPixelRatio();wake();}
   function setActive(value){active=value;action=null;if(value){renderer.setClearColor('#090909',1);introStarted=false;introAge=0;dissolve=0;textFlight=false;textPending=false;techLayoutReady=false;particleMat.uniforms.uTextMode.value=0;travel=travelFrom=travelTo=0;travelAge=1;resize();loadPhotos();}else{renderer.setClearColor(0x000000,0);renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.clear();}}
   function choose(index){selected=index;if(chapter===3)timeline=index;action=null;wake();}
-  function change(index){if(index===6)eggPosition.set(100,0,-12);travel=travelFrom=travelTo=-index*14;travelAge=1;chapter=index;selected=index===1?1:index===3?3:0;timeline=timelineDisplay=3;age=0;entrance=0;action=null;gather=0;techAge=0;techLayoutReady=false;techNotified=false;if(index===2){projectClock=0;projectFlights=[];}yaw=pitch=0;zoom=1;particleMat.uniforms.uMorph.value=0;wake();}
+  function change(index){if(index===6)eggPosition.set(100,0,-12);travel=travelFrom=travelTo=-index*14;travelAge=1;chapter=index;selected=index===1?1:0;timeline=timelineDisplay=0;age=0;entrance=0;action=null;gather=0;techAge=0;techLayoutReady=false;techNotified=false;if(index===2){projectClock=0;projectFlights=[];}yaw=pitch=0;zoom=1;particleMat.uniforms.uMorph.value=0;wake();}
   function trigger(){if(chapter===6&&selected===photos.length)return;if(!active||action||chapter===1||chapter===4||chapter===5)return;if(chapter===0&&gather<1)return;if(chapter===1){const n=nodes[selected];if(n.pop>0)return;n.g.getWorldPosition(burstCenter);n.pop=2.2;}action={age:0,duration:chapter===0?.5:chapter===1?.65:chapter===4?3.4:1.15,index:selected};wake();}
   document.addEventListener('exhibition-intro',e=>{scatterIdentity(rasterText(e.detail?.labels||[]));['position','aSeed','aPath'].forEach(key=>particleGeo.attributes[key].needsUpdate=true);introStarted=true;introNotified=false;introAge=0;wake();});
   document.addEventListener('exhibition-hover',e=>{nodes.forEach((n,i)=>n.hover=i===e.detail.index);});
   document.addEventListener('exhibition-gather',e=>{gather=e.detail.value;wake();});
   document.addEventListener('exhibition-chapter',e=>change(e.detail.index));document.addEventListener('exhibition-select',e=>choose(e.detail.index));document.addEventListener('exhibition-action',trigger);document.addEventListener('exhibition-cancel',()=>{action=null;});
-  document.addEventListener('exhibition-view',e=>{const previous=yaw;({yaw,pitch,zoom}=e.detail);if(chapter===3){timeline=Math.max(0,Math.min(3,timeline+(yaw-previous)*2));const i=Math.round(timeline);if(selected!==i){selected=i;emit('exhibition-preview',{index:i});}}wake();});
-  document.addEventListener('exhibition-timeline',e=>{timeline=3-e.detail.value*3;selected=Math.round(timeline);emit('exhibition-preview',{index:selected});wake();});
+  document.addEventListener('exhibition-view',e=>{const previous=yaw;({yaw,pitch,zoom}=e.detail);if(chapter===3){timeline=Math.max(0,Math.min(oldestJob,timeline+(yaw-previous)*2));const i=Math.round(timeline);if(selected!==i){selected=i;emit('exhibition-preview',{index:i});}}wake();});
+  document.addEventListener('exhibition-timeline',e=>{timeline=oldestJob*(1-clamp(e.detail.value));selected=Math.round(timeline);emit('exhibition-preview',{index:selected});wake();});
   document.addEventListener('exhibition-snap',()=>{if(chapter===3){timeline=Math.round(timeline);selected=timeline;yaw=0;emit('exhibition-preview',{index:selected});wake();return;}if(chapter!==2&&chapter!==6)return;const spacing=chapter===2?2.6:3,max=chapter===2?files.length:photos.length+1;selected=Math.max(0,Math.min(max-1,Math.round(selected-yaw*2/spacing)));yaw=0;emit('exhibition-preview',{index:selected});wake();});
   document.addEventListener('exhibition-hit',e=>{if(!active||chapter===1)return;if(chapter===0||chapter===3||chapter===4||chapter===5){trigger();return;}mouse.set((e.detail.x-region.x)/region.w*2-1,1-(e.detail.y-region.y)/region.h*2);scene.updateMatrixWorld(true);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(targets[chapter],false)[0];if(hit&&(chapter!==2||projectFlights[hit.object.userData.index]?.arrived))emit('exhibition-picked',{index:hit.object.userData.index,hold:!!e.detail.hold});});
   const temp=new THREE.Vector3();
@@ -206,7 +222,7 @@ export function createExhibition(renderer) {
         if((raw>=1||reduced.matches)&&!f.arrived){f.arrived=true;emit('exhibition-project-arrived',{index:i,arrival:f.arrival});}
       });
     }
-    if(chapter===3){jobs.forEach(job=>job.visible=false);timelineDisplay=reduced.matches?timeline:THREE.MathUtils.lerp(timelineDisplay,timeline,1-Math.exp(-dt*14));timelineRail.position.x=-(jobs.length-1-timelineDisplay)*3.7;jobs.forEach((g,i)=>{g.position.set((timelineDisplay-i)*3.7,0,0);const distance=Math.abs(i-timelineDisplay);g.scale.setScalar(1-Math.min(.16,distance*.07));g.children.forEach(m=>{if(m.material?.transparent)m.material.opacity=Math.max(.2,1-distance*.45);});});if(mobile&&careerRailY!==null){const screenY=1-careerRailY/innerHeight*2,offset=travel-rooms[3].position.y;timelineRail.position.y=screenY*Math.tan(THREE.MathUtils.degToRad(19))*camera.position.z+offset;timeNeedle.position.y=screenY*Math.tan(THREE.MathUtils.degToRad(19))*(camera.position.z-.3)+offset;}else{timelineRail.position.y=0;timeNeedle.position.y=.02;}emit('exhibition-career-position',{value:timelineDisplay});}
+    if(chapter===3)updateCareer(dt);
     if(chapter===6){photos.forEach(({g,placeholder},i)=>{if(placeholder.material.uniforms){placeholder.material.uniforms.uDevelop.value=action&&i===selected?1:(i===selected?gather:0);placeholder.material.uniforms.uTime.value=time;}const a=(i-selected)*3+yaw*2;const target=new THREE.Vector3(a,Math.sin(time*.2+i)*.07,-Math.abs(a)*.12);if(i===selected&&action){target.lerp(new THREE.Vector3(0,0,3.5),u);g.rotation.y=(1-u)*Math.sin(a)*-.3+Math.sin(Math.PI*u)*.8;g.scale.setScalar((mobile?2*Math.tan(THREE.MathUtils.degToRad(19))*camera.position.z*camera.aspect*.62/2.55:1.3)*(1+u*.1));}else{g.rotation.y=Math.max(-.2,Math.min(.2,a*-.02));g.scale.setScalar(i===selected?(mobile?2*Math.tan(THREE.MathUtils.degToRad(19))*camera.position.z*camera.aspect*.62/2.55:1.3):.85);}g.position.lerp(target,Math.min(1,dt*7));g.rotation.z=Math.sin(time*.3+i)*.045*(1-u);});photoOrbit.rotation.z=0;
       // Project the extra carousel slot into an accessible DOM menu, after the last photo.
       const eggSpacing=mobile?2*Math.tan(THREE.MathUtils.degToRad(19))*camera.position.z*camera.aspect*.8:3;

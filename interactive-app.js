@@ -3,7 +3,7 @@
   const api=window.HYTEX_SPATIAL,room=document.querySelector('#interactive-room'),toggle=document.querySelector('#interactive-toggle');
   const canvas=document.querySelector('#resume-scene'),main=document.querySelector('#main'),panel=document.querySelector('#room-content'),inspector=document.querySelector('#room-inspector');
   const $=id=>document.getElementById(id),emit=(name,detail)=>document.dispatchEvent(new CustomEvent(name,{detail}));
-  const scenes=[['01','HYTEX',''],['02','技术','选择一项，展开技术说明。'],['03','项目','选择左侧项目，查看详情。'],['04','工作经历','左右拖动，查看不同公司的经历。'],['05','开源项目','独立查询同时执行，取得结果后汇总。'],['06','联系',''],['07','摄影','左右拖动挑选照片，长按显影后查看大图。']];
+  const scenes=[['01','HYTEX',''],['02','技术',''],['03','项目',''],['04','工作经历',''],['05','开源项目','独立查询同时执行，取得结果后汇总。'],['06','联系',''],['07','摄影','左右拖动挑选照片，长按显影后查看大图。']];
   let active=false,started=false,current=0,selection=0,savedScroll=0,yaw=0,pitch=0,zoom=1,drag=null,suppressClick=false,holdActivated=false,scrollFrame=0,holdTimer=null,gather=0,introLocked=false;
   const node=(tag,cls,content)=>{const n=document.createElement(tag);n.className=cls;if(content!==undefined)n.textContent=content;return n;};
   function setToggleLabel(label){toggle.textContent=label;const radar=node('span','interactive-radar');radar.setAttribute('aria-hidden','true');toggle.append(radar);}
@@ -43,7 +43,7 @@
     const close=node('button','exhibit-close','关闭 ×');close.type='button';close.addEventListener('click',closeDetail);detail.append(close);
     if(isPhoto){const p=HYTEX_HOBBIES.photos[index],image=node('img','exhibit-full-photo');image.src=p.src;image.alt=p.alt;detail.append(image,node('p','exhibit-photo-caption',p.caption));}
     else{
-      const p=RESUME.projects[index],demo=window.HYTEX_PROJECT_DEMOS?.[index];
+      const p=RESUME.projects[index],demo=window.HYTEX_PROJECT_DEMOS[p.id];
       const top=node('div','exhibit-project-top');top.append(node('span','exhibit-project-number',p.number),node('p','exhibit-overline',p.label),node('h2','',p.title),node('p','exhibit-period',p.period));
       const body=node('div','exhibit-project-body');body.append(node('p','exhibit-summary',p.summary),makeTags(p.tags));
       if(demo?.focus){const focus=node('section','exhibit-focus');focus.append(node('p','exhibit-overline','项目亮点'),node('h3','',demo.focus.title),node('p','',demo.focus.context),node('p','',demo.focus.contribution));if(demo.technical)focus.append(node('p','',demo.technical));body.append(focus);
@@ -57,22 +57,22 @@
   }
   function showHighlight(index){
     if(detail.open)return;dialogOpener=document.activeElement;detail.className='exhibition-dialog is-highlight';
-    const project=RESUME.projects[index],demo=window.HYTEX_PROJECT_DEMOS?.[index];
+    const project=RESUME.projects[index],demo=window.HYTEX_PROJECT_DEMOS[project.id];
     const close=node('button','exhibit-close','关闭 ×');close.type='button';close.addEventListener('click',closeDetail);
-    const body=node('section','highlight-body'),title=node('h2','',demo?.focus?.title||'需求收集与任务分配');title.id='highlight-title';detail.setAttribute('aria-labelledby',title.id);
+    const body=node('section','highlight-body'),title=node('h2','',demo?.focus?.title||project.highlight);title.id='highlight-title';detail.setAttribute('aria-labelledby',title.id);
     body.append(node('p','exhibit-overline',`${project.title} / 项目亮点`),title);
-    if(demo?.focus){const context=node('details','highlight-background');context.append(node('summary','','背景与负责内容'),node('p','highlight-context',demo.focus.context),node('p','highlight-contribution',demo.focus.contribution));if(index===0&&demo.technical)context.append(node('p','highlight-contribution',demo.technical));body.append(context);}
-    else body.append(node('p','highlight-contribution','担任项目负责人，负责需求的二次收集、任务分配，以及项目组内的协作。'));
+    if(demo?.focus){const context=node('details','highlight-background');context.append(node('summary','','背景与负责内容'),node('p','highlight-context',demo.focus.context),node('p','highlight-contribution',demo.focus.contribution));if(demo.technical)context.append(node('p','highlight-contribution',demo.technical));body.append(context);}
+    else body.append(node('p','highlight-contribution',project.details.at(-1)));
     if(demo)body.append(highlightHost);
     detail.replaceChildren(close,body);detail.showModal();detail.classList.add('detail-ready');detail.scrollTop=0;emit('spatial-modal',true);if(demo)highlightDemo.mount(index);
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)dialogAnimation=detail.animate([{opacity:0,transform:'translateY(12px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'});
   }
   function renderContent(){
     const section=node('section','exhibit-reading');section.append(node('p','exhibit-overline',scenes[current][0]));
-    if(current===0){section.append(node('h2','exhibit-name','HYTEX'),node('p','exhibit-role','Java 后端开发'),node('p','','2018 年起从事 Java 开发，参与数据中台、金融平台和移动端产品研发。'),makeTags(['Spring 微服务','AI 应用','跨端协作']));}
+    if(current===0){section.append(node('h2','exhibit-name','HYTEX'),node('p','exhibit-role',document.querySelector('.intro-role').textContent),node('p','',document.querySelector('.intro-description').textContent),makeTags([...document.querySelectorAll('.intro-footnotes span')].map(tag=>tag.textContent)));}
     if(current===1){const s=RESUME.skills[selection],parts=s.description.split(/[。；]/).filter(Boolean);section.append(node('h2','',s.name),node('p','exhibit-subtitle',s.kind),node('p','',parts.shift()+'。'));const list=node('ul','exhibit-points');parts.forEach(t=>list.append(node('li','',t+'。')));section.append(list);}
     if(current===2){const p=RESUME.projects[selection];section.append(node('h2','',p.title),node('p','',p.cardDescription),makeTags(p.tags));const button=node('button','exhibit-link','抽取这份档案 ↗');button.type='button';button.addEventListener('click',activate);section.append(button);}
-    if(current===3){const e=RESUME.experience[selection];section.append(node('p','exhibit-period',e.period),node('h2','',e.company),node('p','exhibit-subtitle',e.role),node('p','',e.description),makeTags(e.tags));}
+    if(current===3){const e=RESUME.experience[selection];section.append(node('p','exhibit-period',e.period),node('h2','',e.company),node('p','',e.description),makeTags(e.tags));}
     if(current===4){section.append(node('h2','','开源项目'),node('p','','将独立只读查询提交到 Java 21 虚拟线程，使用 Future 取得结果并汇总返回。'));const stages=node('ol','exhibit-query-stages');['提交用户、订单、账户查询','三项任务独立执行','Future 取得结果','组合成接口响应'].forEach(t=>stages.append(node('li','',t)));section.append(stages);const code=node('pre','exhibit-code','var user = tasks.submit(this::queryUser);\nvar orders = tasks.submit(this::queryOrders);\nvar account = tasks.submit(this::queryAccount);\nreturn combine(tasks.await(user), tasks.await(orders), tasks.await(account));');section.append(code);const a=node('a','exhibit-link','查看源码 ↗');a.href='https://github.com/z6221668/parallel_query';a.target='_blank';a.rel='noopener noreferrer';section.append(a);}
     if(current===5){section.append(node('h2','','邮箱联系'));const a=node('a','exhibit-mail','68449317@qq.com');a.href='mailto:68449317@qq.com';section.append(a);const copy=node('button','exhibit-link','复制邮箱');copy.type='button';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('68449317@qq.com');copy.textContent='已复制';}catch{copy.textContent='请选中邮箱复制';}});section.append(copy);}
     if(current===6&&selection<HYTEX_HOBBIES.photos.length){const p=HYTEX_HOBBIES.photos[selection];section.append(node('h2','',p.caption));const image=node('img','exhibit-thumbnail');image.src=p.src;image.alt=p.alt;section.append(image);const b=node('button','exhibit-link','让照片显影 ↗');b.type='button';b.addEventListener('click',activate);section.append(b);}
@@ -84,7 +84,7 @@
   viewport.style.setProperty('--page-height',`${innerHeight}px`);
   const sheet=$('technology-sheet'),lens=$('technology-lens');room.append(sheet);
   function hideLens(){lens.hidden=true;}
-  const groups=[['AI 应用',[0]],['后端与服务',[1,2,6,7,8]],['数据与消息',[3,4,5]],['跨端开发',[9,10]]];
+  const groups=[['AI 工程化',[0]],['后端与服务',[1,2,6,7,8]],['数据与消息',[3,4,5]],['跨端开发',[9,10]]];
   const techTiles=[];
   groups.forEach(([label,indices])=>{
     const group=node('section','tech-group');group.append(node('h3','tech-group-label',label));
@@ -136,7 +136,10 @@
     room.style.setProperty('--mobile-content-top',`${room.querySelector('.room-heading').getBoundingClientRect().bottom+18}px`);
     if(current===1){sheet.style.top=`${room.querySelector('.room-heading').getBoundingClientRect().bottom+34}px`;}
     if(current===2)measureProjectTargets();
-    if(current===3)emit('exhibition-career-layout',{railY:careerIndex.getBoundingClientRect().bottom+12});
+    if(current===3){
+      const bounds=careerIndex.getBoundingClientRect();
+      emit('exhibition-career-layout',{x:bounds.left+bounds.width/2,y:bounds.bottom+12});
+    }
     if(notify!==false)emit('exhibition-text-target',{index:current,revision:textRevision,labels:captureText(current)});
   }
   function schedulePageText(){if(!textLayoutFrame)textLayoutFrame=requestAnimationFrame(measurePageText);}
@@ -146,20 +149,22 @@
   document.addEventListener('exhibition-text-ready',e=>{
     if(e.detail.index!==current||e.detail.revision!==textRevision)return;
     room.classList.remove('particle-arriving','tech-forming');sheet.classList.add('tech-ready');
-    if(current===2){projectButtons.forEach((button,index)=>{button.classList.add('arrived');button.disabled=false;});if(projectDefaultPending&&innerWidth>700)showProjectInline(0);}
+    if(current===2){projectButtons.forEach((button,index)=>{button.classList.add('arrived');button.disabled=false;});if(projectDefaultPending&&!compactProjects())showProjectInline(0);}
     if(current===3)reveal(true);
     if(current===4)queryView.replay();
   });
-  const compactProjects=()=>innerWidth<=700||innerHeight<500;
+  const compactProjects=()=>innerWidth<=700||innerHeight<=500;
   const projectBoard=$('project-board'),projectDetail=$('project-inline-detail');let projectAnimation=null,projectDefaultPending=false;
-  const projectButtons=RESUME.projects.map((project,index)=>{const button=node('button','project-flight-row');button.type='button';button.disabled=true;button.setAttribute('aria-controls',compactProjects()?'exhibition-dialog':'project-inline-detail');if(compactProjects())button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');button.append(node('span','flight-marker',''),node('span','project-row-number',project.number),node('span','project-row-title',project.title));button.addEventListener('click',()=>showProjectInline(index));projectBoard.append(button);return button;});
+  const projectButtons=RESUME.projects.map((project,index)=>{const button=node('button','project-flight-row');button.type='button';button.disabled=true;button.setAttribute('aria-controls',compactProjects()?'exhibition-dialog':'project-inline-detail');if(compactProjects())button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');button.append(node('span','flight-marker',''),node('span','project-row-number',project.number),node('span','project-row-title',project.shortTitle||project.title));button.addEventListener('click',()=>showProjectInline(index));projectBoard.append(button);return button;});
   function measureProjectTargets(){if(!active||current!==2)return;const heading=room.querySelector('.room-heading').getBoundingClientRect();projectBoard.style.top=`${heading.bottom+28}px`;emit('exhibition-project-layout',projectButtons.map(button=>{const r=button.querySelector('.flight-marker').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,height:r.height};}));}
   function showProjectInline(index){
     if(compactProjects()){projectDefaultPending=false;selection=index;projectDetail.hidden=true;showDetail(false,index);return;}
-    projectDefaultPending=false;selection=index;emit('exhibition-select',{index});const p=RESUME.projects[index],demo=window.HYTEX_PROJECT_DEMOS?.[index];projectAnimation?.cancel();
+    projectDefaultPending=false;selection=index;emit('exhibition-select',{index});const p=RESUME.projects[index];projectAnimation?.cancel();
     const close=node('button','inline-detail-close','×');close.type='button';close.setAttribute('aria-label','收起项目详情');close.addEventListener('click',()=>{projectDetail.hidden=true;projectButtons.forEach(b=>b.setAttribute('aria-expanded','false'));});
     const content=[close,node('p','exhibit-overline',`${p.number} / ${p.label}`),node('h2','',p.title),node('p','exhibit-period',p.period),node('p','inline-project-summary',p.cardDescription),makeTags(p.tags)];
-    const highlight=node('button','project-highlight-link','项目亮点 ↗');highlight.type='button';highlight.setAttribute('aria-haspopup','dialog');highlight.addEventListener('click',()=>showHighlight(index));content.push(highlight);
+    if(window.HYTEX_PROJECT_DEMOS[p.id]?.focus||p.highlight){
+      const highlight=node('button','project-highlight-link','项目亮点 ↗');highlight.type='button';highlight.setAttribute('aria-haspopup','dialog');highlight.addEventListener('click',()=>showHighlight(index));content.push(highlight);
+    }
     const full=node('button','project-full-link','完整项目介绍 ↗');full.type='button';full.setAttribute('aria-haspopup','dialog');full.addEventListener('click',()=>showDetail(false,index));content.push(full);projectDetail.replaceChildren(...content);projectDetail.hidden=false;projectDetail.scrollTop=0;
     projectButtons.forEach((b,i)=>{b.classList.toggle('selected',i===index);b.setAttribute('aria-expanded',String(i===index));});
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)projectAnimation=projectDetail.animate([{opacity:.5},{opacity:1}],{duration:180,easing:'ease-out'});
@@ -172,8 +177,8 @@
   function updateChapter(index){
     cancelGesture();
     if(started)emit('exhibition-text-source',{index:current,labels:captureText(current)});textRevision++;room.classList.toggle('particle-arriving',started);
-    eggMenu.hidden=true;queryView.setActive(index===4,true);contact.hidden=index!==5;careerIndex.hidden=index!==3;photoLabel.hidden=index!==6;if(index===3)careerStrip.style.setProperty('--career-index','0');if(index===6)photoLabel.textContent=HYTEX_HOBBIES.photos[0].caption;copyStatus.textContent='';current=index;selection=index===1?1:index===3?3:0;gather=0;yaw=pitch=0;zoom=1;reveal(false);stopHold();
-    room.classList.toggle('tech-forming',index===1);sheet.hidden=index!==1;if(index===1){sheet.classList.remove('tech-ready');sheet.scrollTop=0;sheet.querySelectorAll('.tech-description').forEach(n=>n.hidden=true);techTiles.forEach(b=>{b.lastChild.textContent='+';});}projectBoard.hidden=index!==2;projectDetail.hidden=true;projectAnimation?.cancel();if(index===2){projectDefaultPending=!compactProjects();projectButtons.forEach(b=>{b.disabled=true;b.classList.remove('arrived','selected');b.setAttribute('aria-expanded','false');});requestAnimationFrame(measureProjectTargets);}room.dataset.chapter=index;$('room-kicker').textContent=scenes[index][0];$('room-title').textContent=scenes[index][1];$('room-hint').textContent=index===2&&compactProjects()?'点击项目，查看详情。':scenes[index][2];
+    eggMenu.hidden=true;queryView.setActive(index===4,true);contact.hidden=index!==5;careerIndex.hidden=index!==3;photoLabel.hidden=index!==6;if(index===3)careerStrip.style.setProperty('--career-index',RESUME.experience.length-1);if(index===6)photoLabel.textContent=HYTEX_HOBBIES.photos[0].caption;copyStatus.textContent='';current=index;selection=index===1?1:0;gather=0;yaw=pitch=0;zoom=1;reveal(false);stopHold();
+    room.classList.toggle('tech-forming',index===1);sheet.hidden=index!==1;if(index===1){sheet.classList.remove('tech-ready');sheet.scrollTop=0;sheet.querySelectorAll('.tech-description').forEach(n=>n.hidden=true);techTiles.forEach(b=>{b.lastChild.textContent='+';});}projectBoard.hidden=index!==2;projectDetail.hidden=true;projectAnimation?.cancel();if(index===2){projectDefaultPending=!compactProjects();projectButtons.forEach(b=>{b.disabled=true;b.classList.remove('arrived','selected');b.setAttribute('aria-expanded','false');});requestAnimationFrame(measureProjectTargets);}room.dataset.chapter=index;$('room-kicker').textContent=scenes[index][0];$('room-title').textContent=scenes[index][1];$('room-hint').textContent=scenes[index][2];
     hideLens();renderContent();textElements(index).forEach(element=>element.dataset.particleText='');emit('exhibition-chapter',{index});if(started)schedulePageText();
   }
   function canNavigate(direction){

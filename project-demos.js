@@ -58,27 +58,18 @@ window.createProjectDemo = function(host, dialog, jump = null) {
   }
   function flowDiagram() {
     if (data.architecture) return architectureDiagram();
-    const layouts = [
-      [[60,100],[170,100],[300,55],[430,100],[540,100]],
-      [[60,100],[180,100],[300,55],[420,100],[540,100]],
-      [[60,130],[180,85],[300,45],[420,85],[540,130]],
-      [[60,55],[180,100],[300,55],[420,100],[540,55]],
-      [[60,100],[180,55],[300,100],[420,55],[540,100]],
-      [[60,55],[180,100],[300,100],[420,55],[540,100]],
-      [[60,100],[180,100],[300,55],[420,100],[540,100]]
-    ];
-    const index = window.HYTEX_PROJECT_DEMOS.indexOf(data), points = layouts[index];
+    const width = innerWidth <= 700 ? 320 : 600;
+    const points = data.flow.nodes.map((_, i, nodes) => [width * (i + .5) / nodes.length, i % 2 ? 40 : 100]);
     const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg'); svg.classList.add('demo-diagram'); svg.setAttribute('viewBox', '0 0 600 180'); svg.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(ns, 'svg'); svg.classList.add('demo-diagram'); svg.setAttribute('viewBox', `0 0 ${width} 155`); svg.setAttribute('aria-hidden', 'true');
     const shape = (tag, attributes, parent = svg) => { const n = document.createElementNS(ns, tag); Object.entries(attributes).forEach(([key, value]) => n.setAttribute(key, value)); parent.append(n); return n; };
-    points.slice(1).forEach(([x, y], i) => { const [px, py] = points[i]; shape('path', { d: `M${px},${py} C${px + 65},${py} ${x - 65},${y} ${x},${y}`, class: 'demo-wire', 'data-edge': i }); });
+    points.slice(1).forEach(([x, y], i) => { const [px, py] = points[i], mid = (px + x) / 2; shape('path', { d: `M${px},${py} C${mid},${py} ${mid},${y} ${x},${y}`, class: 'demo-wire', 'data-edge': i }); });
     points.forEach(([x, y], i) => { const g = shape('g', { class: 'demo-station', 'data-station': i }); shape('circle', { cx: x, cy: y, r: 24 }, g); const text = shape('text', { x, y: y + 4, 'text-anchor': 'middle' }, g); text.textContent = String(i + 1).padStart(2, '0'); const name=shape('text',{x,y:y+41,'text-anchor':'middle'},g);name.textContent=data.flow.nodes[i]; });
     const packet = shape('g', { class: 'demo-packet' }); packet.style.transform = `translate(${points[0][0]}px,${points[0][1]}px)`;
     shape('rect', { x: -17, y: -21, width: 34, height: 42, rx: 3 }, packet);
     [-8,0,8].forEach(y => shape('path', { d: `M-9,${y} H9` }, packet));
     svg.flowPoints = points;
-    const caption = make('p', 'demo-diagram-caption', ['文档按任务进入模型链路','申请资料进入审批流程','用户条件逐步匹配产品','内容与互动经过统一业务接口','约课订单连接档期与在线课堂','客资进入分配与跟进流程','订单连接资源安排与岗位交接'][index]);
-    const wrap = make('div', 'demo-diagram-wrap'); wrap.append(svg, caption); return wrap;
+    const wrap = make('div', 'demo-diagram-wrap'); wrap.append(svg); return wrap;
   }
   let indexFilters = { platform: 'Android', version: '1.1' };
   function postings(field) {
@@ -297,7 +288,7 @@ window.createProjectDemo = function(host, dialog, jump = null) {
       if (content.boundary) body.append(make('p', 'demo-boundary', content.boundary));
 
     } else {
-      body.append(make('p', 'demo-basis', data.architecture ? data.focus.context : '项目中的业务处理流程。'));
+      body.append(make('p', 'demo-basis', data.focus.context));
       body.append(flowDiagram());
       const path = make('div', 'demo-flow');
       content.nodes.forEach((name, i) => { const node = make('button', 'demo-node'); node.type = 'button'; node.dataset.stage = i; node.append(make('span', 'demo-flow-number', String(i + 1).padStart(2, '0')), make('strong', '', name)); node.addEventListener('click', () => seek(i)); path.append(node); }); body.append(path);
@@ -306,7 +297,7 @@ window.createProjectDemo = function(host, dialog, jump = null) {
     const background=make('details','demo-background');background.append(make('summary','','业务背景与我的职责'));body.querySelectorAll(':scope > .demo-basis, :scope > .demo-contribution').forEach(node=>background.append(node));if(background.children.length>1)body.insertBefore(background,reading);
     body.dataset.demoKind=mode;
     // Static DOM is reused by every step; no per-frame layout or canvas loop.
-    if (data.architecture && mode === 'flow') background.append(make('p', 'demo-contribution', data.focus.contribution));
+    if (mode === 'flow') background.append(make('p', 'demo-contribution', data.focus.contribution));
     if (data.technical) body.append(make('p', 'demo-data-note', data.technical));
     if (data.database) { body.append(make('h4', 'demo-data-title', '缓存与数据处理'), make('p', 'demo-data-note', data.database)); }
     if(!jump)body.append(reading);
@@ -350,15 +341,17 @@ window.createProjectDemo = function(host, dialog, jump = null) {
   function seek(index) { playing = false; step = Math.max(0, Math.min(mode==='whitelist'&&!whitelistConfirmed?3:count()-1,index)); cancelTick(); renderStep(); }
   jump?.addEventListener('click', () => host.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' }));
   function mount(index) {
-    stop(); data = window.HYTEX_PROJECT_DEMOS[index]; if(jump)jump.hidden = !data; if (!data) { host.hidden = true; host.replaceChildren(); return; }
-    host.hidden = false; playing = !reduced.matches && !window.HYTEX_SPATIAL?.state.paused; mode = data.sms ? 'sms' : data.websocket ? 'websocket' : data.fullstack ? 'fullstack' : data.funnel ? 'funnel' : data.whitelist ? 'whitelist' : data.optimization ? 'optimization' : 'flow'; visible = false;
+    stop();
+    data = window.HYTEX_PROJECT_DEMOS[window.RESUME.projects[index].id];
+    if (jump) jump.hidden = !data;
+    if (!data) { host.hidden = true; host.replaceChildren(); return; }
+    const modes = Object.keys(data.tabs);
+    host.hidden = false; playing = !reduced.matches && !window.HYTEX_SPATIAL?.state.paused; visible = false;
     host.replaceChildren();
-    const heading = make('div', 'demo-heading'); heading.append(make('h3', '', '亮点演示'), make('span', 'demo-label', '处理过程'));
-    const note = make('p', 'demo-disclosure', data.optimization ? '代码为处理流程示例，非项目历史源码。' : '流程依据项目描述整理。');
+    const heading = make('div', 'demo-heading'); heading.append(make('h3', '', '亮点演示'));
     const tabs = make('div', 'demo-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', '亮点演示类型');
-    const modes = data.sms ? ['sms'] : data.websocket ? ['websocket'] : data.fullstack ? ['fullstack'] : data.funnel ? ['funnel'] : data.whitelist ? ['whitelist'] : data.index ? ['flow', 'index'] : data.optimization ? ['optimization', 'flow'] : ['flow'];
-    modes.forEach((key) => {
-      const tab = make('button', '', key === 'sms' ? '短信接口 / 请求限制' : key === 'websocket' ? 'WebSocket / 连接登记' : key === 'fullstack' ? '独立开发 / 多端适配' : key === 'funnel' ? '业务数据漏斗' : key === 'whitelist' ? '白名单导入' : key === 'index' ? '发布包检索' : key === 'flow' ? data.architecture ? '多微服务' : '业务亮点' : '优化对照'); tab.type = 'button'; tab.dataset.demoMode = key; tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', `${prefix}-body`); tab.id = `${prefix}-tab-${key}`;
+    modes.forEach(key => {
+      const tab = make('button', '', data.tabs[key]); tab.type = 'button'; tab.dataset.demoMode = key; tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', `${prefix}-body`); tab.id = `${prefix}-tab-${key}`;
       tab.addEventListener('click', () => selectMode(key)); tab.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); const next = e.key === 'Home' ? modes[0] : e.key === 'End' ? modes[modes.length - 1] : modes[(modes.indexOf(key) + 1) % modes.length]; selectMode(next); tabs.querySelector(`[data-demo-mode="${next}"]`).focus(); } }); tabs.append(tab);
     });
     const body = make('div', 'demo-body'); body.id = `${prefix}-body`; body.setAttribute('role', 'tabpanel');
@@ -367,8 +360,8 @@ window.createProjectDemo = function(host, dialog, jump = null) {
     [prev, play, next].forEach(b => b.type = 'button'); progress.type = 'range'; progress.min = 0; progress.step = 1; progress.setAttribute('aria-label', '演示步骤');
     prev.addEventListener('click', () => seek(step - 1)); next.addEventListener('click', () => seek(step + 1)); progress.addEventListener('input', () => seek(Number(progress.value)));
     play.addEventListener('click', () => { if (step === count() - 1) { step = 0;if(mode==='whitelist')whitelistConfirmed=false; } playing = !playing; if (reduced.matches) { seek(Math.min(step + 1, count() - 1)); return; } renderStep(); schedule(); });
-    controls.append(prev, play, progress, next); host.append(heading, note, tabs, body, controls);
-    selectMode(mode);
+    controls.append(prev, play, progress, next); host.append(heading, tabs, body, controls);
+    selectMode(modes[0]);
     observer = new IntersectionObserver(entries => { visible = entries[0].isIntersecting && entries[0].intersectionRatio >= .1; renderStep(); schedule(); }, { root: dialog, threshold: .1 }); observer.observe(host.querySelector('.demo-body'));
   }
   function selectMode(key) {
